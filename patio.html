@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Patio de Muestras — Planta Piloto de Franke</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <nav class="navbar">
+    <a href="index.html" class="nav-brand">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M2 20h20M4 20V10l6-4v4l6-4v4l4 2v8"/>
+      </svg>
+      Planta Piloto de Franke <span>| Minera Las Cenizas</span>
+    </a>
+    <div class="nav-links">
+      <a href="index.html">Inicio</a>
+      <a href="patio.html" class="active">Patio de muestras</a>
+      <a href="columnas.html">Estado de columnas</a>
+    </div>
+  </nav>
+
+  <div class="container">
+    <header class="page-header">
+      <div>
+        <h1>Diagrama Visual — Patio de Minerales (5x4)</h1>
+        <div class="sub">20 bahias con cupos, lona azul estandar, trazabilidad de operadores y promedio por bolsa</div>
+      </div>
+      <div class="toolbar">
+        <button onclick="exportCSV()">Descargar CSV</button>
+        <button onclick="exportJSON()">Respaldo JSON</button>
+        <label class="btn-file">
+          Cargar JSON
+          <input type="file" accept=".json" style="display:none" onchange="importJSON(event)" />
+        </label>
+        <button class="danger" onclick="resetDemo()">Restaurar Ejemplos</button>
+      </div>
+    </header>
+
+    <div class="kpis" id="kpis"></div>
+
+    <div class="legend">
+      <span class="pill p-libre">[LIBRE] Disponible</span>
+      <span class="pill p-rec">[RECEPCION] Muestreo</span>
+      <span class="pill p-lab">[LONA AZUL] Pendiente Lab</span>
+      <span class="pill p-desp">[DESPACHO] Validado</span>
+    </div>
+
+    <div class="layout">
+      <div class="map-wrapper">
+        <div class="ref-top">FONDO DEL PATIO (FILA E -&gt; FILA A • 4 COLUMNAS)</div>
+        <div class="grid" id="grid"></div>
+        <div class="ref-bottom">PASILLO DE ACCESO / LOSA DE HORMIGON Y CONOS DE SEGURIDAD (FRENTE)</div>
+      </div>
+
+      <div class="panel">
+        <h2 id="panelTitle">Ficha de Bahia A-01</h2>
+        <form id="bayForm" onsubmit="saveBay(event)">
+          <div class="row2">
+            <div class="field">
+              <label>Nombre / Codigo de Lote</label>
+              <input type="text" id="fLote" placeholder="Ej: Franke" />
+            </div>
+            <div class="field">
+              <label>Cupo Maximo Bahia (t)</label>
+              <input type="number" id="fCupo" step="0.1" min="0.1" value="3.0" />
+            </div>
+          </div>
+
+          <div class="row2">
+            <div class="field">
+              <label>Fecha de Ingreso</label>
+              <input type="date" id="fFechaIngreso" />
+            </div>
+            <div class="field">
+              <label>Estado</label>
+              <select id="fEstado">
+                <option value="Libre">Libre</option>
+                <option value="Recepción">Recepcion / Muestreo</option>
+                <option value="Lab">Bajo Lona Azul / Lab</option>
+                <option value="Despacho">Validado / Despacho</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="row2">
+            <div class="field">
+              <label>Peso Total (toneladas)</label>
+              <input type="number" id="fPeso" step="0.01" min="0" value="0" oninput="refreshLiveAvg()" />
+            </div>
+            <div class="field">
+              <label>Cantidad de Bolsas</label>
+              <input type="number" id="fBolsas" step="1" min="0" value="0" oninput="refreshLiveAvg()" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Operador Responsable de Recepcion</label>
+            <input type="text" id="fOpRecepcion" placeholder="Nombre operador recepcion" />
+          </div>
+
+          <div class="field">
+            <label>Operador Responsable de Entrega</label>
+            <input type="text" id="fOpEntrega" placeholder="Nombre operador entrega / despacho" />
+          </div>
+
+          <div class="row2">
+            <div class="field">
+              <label>Mineral / Observacion</label>
+              <input type="text" id="fMineral" placeholder="Ej: Oxido / Sulfuro" />
+            </div>
+            <div class="field">
+              <label>Cobertura</label>
+              <input type="text" id="fLona" value="Lona Azul" readonly style="background:#f1f5f9; color:#334155;" />
+            </div>
+          </div>
+
+          <div class="avg-box" id="liveAvgBox"></div>
+
+          <div class="actions">
+            <button type="submit" class="primary">Guardar Bahia</button>
+            <button type="button" class="danger" onclick="clearBay()">Liberar Bahia</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="table-card">
+      <h3 style="margin:0 0 10px 0; font-size:1rem;">Inventario Consolidado (20 Bahias)</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Bahia</th>
+            <th>Lote</th>
+            <th>Estado</th>
+            <th>Fecha Ingreso</th>
+            <th>Peso (t)</th>
+            <th>Cupo (t)</th>
+            <th>Bolsas</th>
+            <th>Prom. Bolsa (kg)</th>
+            <th>Cobertura</th>
+            <th>Op. Recepcion</th>
+            <th>Op. Entrega</th>
+          </tr>
+        </thead>
+        <tbody id="tableBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <footer>
+    Creado por Daniel Fonseca G.
+  </footer>
+
+  <script src="js/patio.js"></script>
+</body>
+</html>

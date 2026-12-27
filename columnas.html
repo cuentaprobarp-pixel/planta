@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Estado de Columnas — Planta Piloto de Franke</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <nav class="navbar">
+    <a href="index.html" class="nav-brand">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M2 20h20M4 20V10l6-4v4l6-4v4l4 2v8"/>
+      </svg>
+      Planta Piloto de Franke <span>| Minera Las Cenizas</span>
+    </a>
+    <div class="nav-links">
+      <a href="index.html">Inicio</a>
+      <a href="patio.html">Patio de muestras</a>
+      <a href="columnas.html" class="active">Estado de columnas</a>
+    </div>
+  </nav>
+
+  <main class="container">
+    <header class="page-header">
+      <div>
+        <h1>Estado de Columnas</h1>
+        <div class="sub">Control operacional de riego, ciclo, días transcurridos y observaciones por columna</div>
+      </div>
+      <div class="toolbar">
+        <button onclick="exportColCSV()">Descargar CSV</button>
+        <button class="danger" onclick="resetColDemo()">Restaurar Ejemplos</button>
+      </div>
+    </header>
+
+    <div class="kpis" id="colKpis"></div>
+
+    <div class="legend">
+      <span class="pill p-desp">[RIEGO] En operación</span>
+      <span class="pill p-rec">[PAUSA] Reposo / Mantención</span>
+      <span class="pill p-lab">[DRENAJE] Etapa final</span>
+      <span class="pill p-libre">[DISPONIBLE] Lista para carga</span>
+    </div>
+
+    <div class="layout">
+      <div class="map-wrapper">
+        <div class="col-grid" id="colGrid"></div>
+      </div>
+
+      <div class="panel">
+        <h2 id="colPanelTitle">Columna COL-01</h2>
+        <form id="colForm" onsubmit="saveCol(event)">
+          <div class="row2">
+            <div class="field">
+              <label>Lote / Mineral</label>
+              <input type="text" id="cLote" placeholder="Ej: Franke" />
+            </div>
+            <div class="field">
+              <label>Estado Operacional</label>
+              <select id="cEstado">
+                <option value="Riego">En Riego</option>
+                <option value="Pausa">En Pausa / Mantención</option>
+                <option value="Drenaje">En Drenaje</option>
+                <option value="Disponible">Disponible</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="row2">
+            <div class="field">
+              <label>Día Actual</label>
+              <input type="number" id="cDiaActual" min="0" value="0" />
+            </div>
+            <div class="field">
+              <label>Días Totales Ciclo</label>
+              <input type="number" id="cDiaTotal" min="1" value="60" />
+            </div>
+          </div>
+
+          <div class="row2">
+            <div class="field">
+              <label>Tasa Riego (L/h·m²)</label>
+              <input type="number" id="cTasa" step="0.1" min="0" value="0" />
+            </div>
+            <div class="field">
+              <label>Peso Carga (kg)</label>
+              <input type="number" id="cPeso" step="0.1" min="0" value="0" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Operador de Turno</label>
+            <input type="text" id="cOperador" placeholder="Nombre del operador" />
+          </div>
+
+          <div class="field">
+            <label>Observaciones</label>
+            <textarea id="cObs" rows="3" placeholder="Ej: Riego estable, sin canalización"></textarea>
+          </div>
+
+          <div class="actions">
+            <button type="submit" class="primary">Guardar Columna</button>
+            <button type="button" class="danger" onclick="clearCol()">Dejar Disponible</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    Creado por Daniel Fonseca G.
+  </footer>
+
+  <script src="js/columnas.js"></script>
+</body>
+</html>
