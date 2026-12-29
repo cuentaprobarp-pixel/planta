@@ -24,8 +24,8 @@
   <main class="container">
     <header class="page-header">
       <div>
-        <h1>Estado de Columnas</h1>
-        <div class="sub">Control operacional de riego, ciclo, días transcurridos y observaciones por columna</div>
+        <h1>Estado de Columnas (C-A01 a C-A24)</h1>
+        <div class="sub">Distribución en L (fila superior 18→24, vertical 17→1), tasa de riego y fecha de inicio de riego</div>
       </div>
       <div class="toolbar">
         <button onclick="exportColCSV()">Descargar CSV</button>
@@ -36,66 +36,54 @@
     <div class="kpis" id="colKpis"></div>
 
     <div class="legend">
-      <span class="pill p-desp">[RIEGO] En operación</span>
-      <span class="pill p-rec">[PAUSA] Reposo / Mantención</span>
-      <span class="pill p-lab">[DRENAJE] Etapa final</span>
-      <span class="pill p-libre">[DISPONIBLE] Lista para carga</span>
+      <span class="pill pc-fuera">FUERA DE SERVICIO</span>
+      <span class="pill pc-sellar">SELLAR</span>
+      <span class="pill pc-hidra">PRUEBA HIDRÁULICA</span>
+      <span class="pill pc-disp">DISPONIBLE</span>
+      <span class="pill pc-desc">DESCARGAR COLUMNA</span>
     </div>
 
     <div class="layout">
       <div class="map-wrapper">
-        <div class="col-grid" id="colGrid"></div>
+        <div class="ref-top">FILA SUPERIOR: C-A18 &rarr; C-A24</div>
+        <div class="col-l-top" id="colTopRow"></div>
+        <div class="ref-top" style="background:#334155; margin-top:10px;">LÍNEA VERTICAL: C-A17 &rarr; C-A01</div>
+        <div class="col-l-vertical" id="colVertical"></div>
       </div>
 
       <div class="panel">
-        <h2 id="colPanelTitle">Columna COL-01</h2>
+        <h2 id="colPanelTitle">Columna C-A01</h2>
         <form id="colForm" onsubmit="saveCol(event)">
-          <div class="row2">
-            <div class="field">
-              <label>Lote / Mineral</label>
-              <input type="text" id="cLote" placeholder="Ej: Franke" />
-            </div>
-            <div class="field">
-              <label>Estado Operacional</label>
-              <select id="cEstado">
-                <option value="Riego">En Riego</option>
-                <option value="Pausa">En Pausa / Mantención</option>
-                <option value="Drenaje">En Drenaje</option>
-                <option value="Disponible">Disponible</option>
-              </select>
-            </div>
+          <div class="field">
+            <label>Estado Operacional</label>
+            <select id="cEstado">
+              <option value="fuera">Fuera de servicio</option>
+              <option value="sellar">Sellar</option>
+              <option value="hidra">Prueba hidráulica</option>
+              <option value="disp">Disponible</option>
+              <option value="desc">Descargar columna</option>
+            </select>
           </div>
 
           <div class="row2">
             <div class="field">
-              <label>Día Actual</label>
-              <input type="number" id="cDiaActual" min="0" value="0" />
-            </div>
-            <div class="field">
-              <label>Días Totales Ciclo</label>
-              <input type="number" id="cDiaTotal" min="1" value="60" />
-            </div>
-          </div>
-
-          <div class="row2">
-            <div class="field">
-              <label>Tasa Riego (L/h·m²)</label>
+              <label>Tasa de riego (L/h·m²)</label>
               <input type="number" id="cTasa" step="0.1" min="0" value="0" />
             </div>
             <div class="field">
-              <label>Peso Carga (kg)</label>
-              <input type="number" id="cPeso" step="0.1" min="0" value="0" />
+              <label>Fecha inicio tasa de riego</label>
+              <input type="date" id="cFechaRiego" />
             </div>
           </div>
 
           <div class="field">
-            <label>Operador de Turno</label>
-            <input type="text" id="cOperador" placeholder="Nombre del operador" />
+            <label>Lote / Mineral asignado</label>
+            <input type="text" id="cLote" placeholder="Ej: Franke" />
           </div>
 
           <div class="field">
             <label>Observaciones</label>
-            <textarea id="cObs" rows="3" placeholder="Ej: Riego estable, sin canalización"></textarea>
+            <textarea id="cObs" rows="3" placeholder="Ej: Prueba hidráulica estable, sin fugas"></textarea>
           </div>
 
           <div class="actions">
@@ -104,6 +92,23 @@
           </div>
         </form>
       </div>
+    </div>
+
+    <div class="table-card">
+      <h3 style="margin:0 0 10px 0; font-size:1rem;">Resumen Consolidado (24 Columnas)</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Columna</th>
+            <th>Estado</th>
+            <th>Lote</th>
+            <th>Tasa de Riego (L/h·m²)</th>
+            <th>Fecha Inicio Riego</th>
+            <th>Observaciones</th>
+          </tr>
+        </thead>
+        <tbody id="colTableBody"></tbody>
+      </table>
     </div>
   </main>
 

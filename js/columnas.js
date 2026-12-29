@@ -1,18 +1,36 @@
-const COL_STORAGE_KEY = "columnas_franke_v1";
-const COL_IDS = Array.from({ length: 8 }, (_, i) => `COL-0${i + 1}`);
+const COL_STORAGE_KEY = "columnas_franke_24_v1";
 
-const COL_DEMO = {
-  "COL-01": { lote: "Franke", estado: "Riego", diaActual: 18, diaTotal: 60, tasa: 10.0, peso: 450, operador: "J. Perez", obs: "Riego normal y uniforme" },
-  "COL-02": { lote: "Aguilucho", estado: "Riego", diaActual: 32, diaTotal: 60, tasa: 8.5, peso: 420, operador: "M. Rojas", obs: "Control de pH dentro de rango" },
-  "COL-03": { lote: "Altamira", estado: "Pausa", diaActual: 10, diaTotal: 60, tasa: 0.0, peso: 460, operador: "C. Soto", obs: "Mantención bomba dosificadora" },
-  "COL-04": { lote: "Tailandia", estado: "Drenaje", diaActual: 58, diaTotal: 60, tasa: 0.0, peso: 440, operador: "R. Tapia", obs: "Etapa final de drenaje" }
+const TOP_NUMS = [18, 19, 20, 21, 22, 23, 24];
+const VERT_NUMS = Array.from({ length: 17 }, (_, i) => 17 - i); // 17..1
+const ALL_NUMS = Array.from({ length: 24 }, (_, i) => i + 1); // 1..24
+
+function formatColId(n) {
+  return `C-A${String(n).padStart(2, "0")}`;
+}
+
+const COL_IDS = ALL_NUMS.map(formatColId);
+
+const ESTADO_INFO = {
+  fuera: { label: "Fuera de servicio", short: "FUERA" },
+  sellar: { label: "Sellar", short: "SELLAR" },
+  hidra: { label: "Prueba hidráulica", short: "HIDRÁULICA" },
+  disp: { label: "Disponible", short: "DISPONIBLE" },
+  desc: { label: "Descargar columna", short: "DESCARGAR" }
 };
 
-let selectedCol = "COL-01";
+const COL_DEMO = {
+  "C-A01": { estado: "hidra", tasa: 10.0, fechaRiego: "2026-12-18", lote: "Franke", obs: "Prueba en curso" },
+  "C-A02": { estado: "sellar", tasa: 0.0, fechaRiego: "", lote: "Aguilucho", obs: "Pendiente sellado base" },
+  "C-A03": { estado: "fuera", tasa: 0.0, fechaRiego: "", lote: "-", obs: "Mantención línea" },
+  "C-A04": { estado: "desc", tasa: 0.0, fechaRiego: "2026-11-05", lote: "Altamira", obs: "Lista para descarga" },
+  "C-A18": { estado: "hidra", tasa: 8.5, fechaRiego: "2026-12-20", lote: "Tailandia", obs: "Riego uniforme" }
+};
+
+let selectedCol = "C-A01";
 let colDB = loadColDB();
 
 function emptyCol() {
-  return { lote: "", estado: "Disponible", diaActual: 0, diaTotal: 60, tasa: 0, peso: 0, operador: "-", obs: "" };
+  return { estado: "disp", tasa: 0, fechaRiego: "", lote: "", obs: "" };
 }
 
 function buildDefaultColDB() {
@@ -29,7 +47,9 @@ function loadColDB() {
     if (!raw) return buildDefaultColDB();
     const parsed = JSON.parse(raw);
     COL_IDS.forEach(id => {
-      parsed[id] = { ...emptyCol(), ...(parsed[id] || {}) };
+      const item = parsed[id] || {};
+      const st = ESTADO_INFO[item.estado] ? item.estado : "disp";
+      parsed[id] = { ...emptyCol(), ...item, estado: st };
     });
     return parsed;
   } catch (err) {
@@ -45,57 +65,64 @@ function persistColDB() {
   }
 }
 
-function renderCols() {
-  let enRiego = 0;
-  let enPausa = 0;
-  let enDrenaje = 0;
-  let disponibles = 0;
+function createColCard(id) {
+  const c = colDB[id];
+  const stInfo = ESTADO_INFO[c.estado] || ESTADO_INFO.disp;
 
+  const div = document.createElement("div");
+  div.className = `col-card cst-${c.estado} ${selectedCol === id ? "active" : ""}`;
+  div.onclick = () => { selectedCol = id; renderCols(); };
+
+  div.innerHTML = `
+    <div class="col-head">
+      <span class="col-id">${id}</span>
+      <span class="col-badge">${stInfo.short}</span>
+    </div>
+    <div class="col-meta">
+      <div><strong>Lote:</strong> ${c.lote || "-"}</div>
+      <div><strong>Tasa:</strong> ${Number(c.tasa).toFixed(1)} L/h·m²</div>
+      <div><strong>Inicio:</strong> ${c.fechaRiego || "-"}</div>
+    </div>
+  `;
+  return div;
+}
+
+function renderCols() {
+  const counts = { fuera: 0, sellar: 0, hidra: 0, disp: 0, desc: 0 };
   COL_IDS.forEach(id => {
     const st = colDB[id].estado;
-    if (st === "Riego") enRiego++;
-    else if (st === "Pausa") enPausa++;
-    else if (st === "Drenaje") enDrenaje++;
-    else disponibles++;
+    if (counts[st] !== undefined) counts[st]++;
   });
 
   document.getElementById("colKpis").innerHTML = `
-    <div class="kpi"><div class="kpi-label">En Riego</div><div class="kpi-val">${enRiego}</div><div class="kpi-sub">Operación activa</div></div>
-    <div class="kpi"><div class="kpi-label">En Pausa</div><div class="kpi-val">${enPausa}</div><div class="kpi-sub">Reposo / Mantención</div></div>
-    <div class="kpi"><div class="kpi-label">En Drenaje</div><div class="kpi-val">${enDrenaje}</div><div class="kpi-sub">Finalizando ciclo</div></div>
-    <div class="kpi"><div class="kpi-label">Disponibles</div><div class="kpi-val">${disponibles}</div><div class="kpi-sub">Listas para carga</div></div>
+    <div class="kpi"><div class="kpi-label">Fuera de servicio</div><div class="kpi-val">${counts.fuera}</div></div>
+    <div class="kpi"><div class="kpi-label">Sellar</div><div class="kpi-val">${counts.sellar}</div></div>
+    <div class="kpi"><div class="kpi-label">Prueba hidráulica</div><div class="kpi-val">${counts.hidra}</div></div>
+    <div class="kpi"><div class="kpi-label">Disponible</div><div class="kpi-val">${counts.disp}</div></div>
+    <div class="kpi"><div class="kpi-label">Descargar columna</div><div class="kpi-val">${counts.desc}</div></div>
   `;
 
-  const grid = document.getElementById("colGrid");
-  grid.innerHTML = "";
-  COL_IDS.forEach(id => {
+  const topRow = document.getElementById("colTopRow");
+  topRow.innerHTML = "";
+  TOP_NUMS.forEach(n => topRow.appendChild(createColCard(formatColId(n))));
+
+  const vert = document.getElementById("colVertical");
+  vert.innerHTML = "";
+  VERT_NUMS.forEach(n => vert.appendChild(createColCard(formatColId(n))));
+
+  const tbody = document.getElementById("colTableBody");
+  tbody.innerHTML = COL_IDS.map(id => {
     const c = colDB[id];
-    const pct = c.diaTotal > 0 ? Math.min(100, Math.round((c.diaActual / c.diaTotal) * 100)) : 0;
-
-    const div = document.createElement("div");
-    div.className = `col-card cst-${c.estado} ${selectedCol === id ? "active" : ""}`;
-    div.onclick = () => { selectedCol = id; renderCols(); };
-
-    div.innerHTML = `
-      <div class="col-head">
-        <span class="col-id">${id}</span>
-        <span class="col-badge">${c.estado}</span>
-      </div>
-      <div style="font-weight:800; font-size:1rem;">${c.lote || "SIN LOTE"}</div>
-      <div style="font-size:0.78rem; color:var(--muted); margin-top:4px;">
-        Riego: <strong>${Number(c.tasa).toFixed(1)} L/h·m²</strong> • Carga: <strong>${c.peso} kg</strong>
-      </div>
-      <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
-      <div style="display:flex; justify-content:space-between; font-size:0.74rem; font-weight:700;">
-        <span>Día ${c.diaActual} / ${c.diaTotal}</span>
-        <span>${pct}%</span>
-      </div>
-      <div style="font-size:0.74rem; color:var(--muted); margin-top:6px;">
-        Op: ${c.operador || "-"}
-      </div>
-    `;
-    grid.appendChild(div);
-  });
+    const stLabel = (ESTADO_INFO[c.estado] || ESTADO_INFO.disp).label;
+    return `<tr>
+      <td><strong>${id}</strong></td>
+      <td>${stLabel}</td>
+      <td>${c.lote || "-"}</td>
+      <td>${Number(c.tasa).toFixed(1)}</td>
+      <td>${c.fechaRiego || "-"}</td>
+      <td>${c.obs || "-"}</td>
+    </tr>`;
+  }).join("");
 
   updateColForm();
 }
@@ -103,26 +130,20 @@ function renderCols() {
 function updateColForm() {
   const c = colDB[selectedCol];
   document.getElementById("colPanelTitle").textContent = `Columna ${selectedCol}`;
-  document.getElementById("cLote").value = c.lote || "";
-  document.getElementById("cEstado").value = c.estado || "Disponible";
-  document.getElementById("cDiaActual").value = c.diaActual ?? 0;
-  document.getElementById("cDiaTotal").value = c.diaTotal ?? 60;
+  document.getElementById("cEstado").value = c.estado || "disp";
   document.getElementById("cTasa").value = c.tasa ?? 0;
-  document.getElementById("cPeso").value = c.peso ?? 0;
-  document.getElementById("cOperador").value = c.operador === "-" ? "" : (c.operador || "");
+  document.getElementById("cFechaRiego").value = c.fechaRiego || "";
+  document.getElementById("cLote").value = c.lote || "";
   document.getElementById("cObs").value = c.obs || "";
 }
 
 function saveCol(e) {
   e.preventDefault();
   colDB[selectedCol] = {
-    lote: document.getElementById("cLote").value.trim(),
     estado: document.getElementById("cEstado").value,
-    diaActual: Math.max(0, parseInt(document.getElementById("cDiaActual").value, 10) || 0),
-    diaTotal: Math.max(1, parseInt(document.getElementById("cDiaTotal").value, 10) || 60),
     tasa: Math.max(0, parseFloat(document.getElementById("cTasa").value) || 0),
-    peso: Math.max(0, parseFloat(document.getElementById("cPeso").value) || 0),
-    operador: document.getElementById("cOperador").value.trim() || "-",
+    fechaRiego: document.getElementById("cFechaRiego").value || "",
+    lote: document.getElementById("cLote").value.trim(),
     obs: document.getElementById("cObs").value.trim()
   };
   persistColDB();
@@ -136,23 +157,24 @@ function clearCol() {
 }
 
 function resetColDemo() {
-  if (!confirm("¿Restaurar los datos de ejemplo de las columnas?")) return;
+  if (!confirm("¿Restaurar los datos de ejemplo de las 24 columnas?")) return;
   colDB = buildDefaultColDB();
   persistColDB();
   renderCols();
 }
 
 function exportColCSV() {
-  const headers = ["Columna", "Lote", "Estado", "Dia_Actual", "Dia_Total", "Tasa_Riego_L_h_m2", "Peso_kg", "Operador", "Observaciones"];
+  const headers = ["Columna", "Estado", "Lote", "Tasa_Riego_L_h_m2", "Fecha_Inicio_Riego", "Observaciones"];
   const rows = COL_IDS.map(id => {
     const c = colDB[id];
-    return [id, c.lote, c.estado, c.diaActual, c.diaTotal, c.tasa, c.peso, c.operador, c.obs]
+    const stLabel = (ESTADO_INFO[c.estado] || ESTADO_INFO.disp).label;
+    return [id, stLabel, c.lote, c.tasa, c.fechaRiego, c.obs]
       .map(v => `"${String(v ?? "").replace(/"/g, '""')}"`).join(",");
   });
   const blob = new Blob([[headers.join(","), ...rows].join("\n")], { type: "text/csv;charset=utf-8;" });
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
-  a.download = "estado_columnas_franke.csv";
+  a.download = "estado_columnas_franke_24.csv";
   a.click();
   URL.revokeObjectURL(a.href);
 }

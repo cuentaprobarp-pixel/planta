@@ -1,21 +1,21 @@
-const STORAGE_KEY = "patio_minerales_5x4_v1";
+const STORAGE_KEY = "patio_minerales_5x4_v2";
 const FILAS = ["E", "D", "C", "B", "A"];
 const COLS = [1, 2, 3, 4];
 const COORDS = ["A", "B", "C", "D", "E"].flatMap(f => COLS.map(c => `${f}-0${c}`));
 
 const ESTADO_LABEL = {
   Libre: "LIBRE",
-  "Recepción": "RECEPCION",
+  "Recepción": "RECEPCIÓN",
   Lab: "LONA AZUL / LAB",
   Despacho: "DESPACHO"
 };
 
 const DEMO_DATA = {
-  "A-01": { lote: "Franke", cupo: 3.0, fechaIngreso: "2026-12-10", peso: 1.80, bolsas: 36, lona: "Lona Azul", estado: "Despacho", opRecepcion: "J. Perez", opEntrega: "R. Tapia", mineral: "Muestra Planta" },
-  "A-02": { lote: "Aguilucho", cupo: 3.0, fechaIngreso: "2026-12-12", peso: 1.44, bolsas: 32, lona: "Lona Azul", estado: "Lab", opRecepcion: "M. Rojas", opEntrega: "-", mineral: "Bajo Lona Azul" },
-  "B-01": { lote: "Altamira", cupo: 3.5, fechaIngreso: "2026-12-13", peso: 2.10, bolsas: 42, lona: "Lona Azul", estado: "Recepción", opRecepcion: "C. Soto", opEntrega: "-", mineral: "Control Ingreso" },
-  "B-02": { lote: "Barreal seco", cupo: 3.0, fechaIngreso: "2026-12-14", peso: 1.25, bolsas: 25, lona: "Lona Azul", estado: "Lab", opRecepcion: "J. Perez", opEntrega: "-", mineral: "Muestreo Seco" },
-  "C-01": { lote: "Tailandia", cupo: 4.0, fechaIngreso: "2026-12-15", peso: 2.60, bolsas: 52, lona: "Lona Azul", estado: "Recepción", opRecepcion: "M. Rojas", opEntrega: "-", mineral: "Acopio Lona Azul" }
+  "A-01": { lote: "Franke", ley: "1.42", cupo: 3.0, fechaIngreso: "2026-12-10", peso: 1.80, bolsas: 36, lona: "Lona Azul", estado: "Despacho", opRecepcion: "J. Perez", opEntrega: "R. Tapia", mineral: "Muestra Planta" },
+  "A-02": { lote: "Aguilucho", ley: "1.18", cupo: 3.0, fechaIngreso: "2026-12-12", peso: 1.44, bolsas: 32, lona: "Lona Azul", estado: "Lab", opRecepcion: "M. Rojas", opEntrega: "-", mineral: "Bajo Lona Azul" },
+  "B-01": { lote: "Altamira", ley: "0.95", cupo: 3.5, fechaIngreso: "2026-12-13", peso: 2.10, bolsas: 42, lona: "Lona Azul", estado: "Recepción", opRecepcion: "C. Soto", opEntrega: "-", mineral: "Control Ingreso" },
+  "B-02": { lote: "Barreal seco", ley: "1.60", cupo: 3.0, fechaIngreso: "2026-12-14", peso: 1.25, bolsas: 25, lona: "Lona Azul", estado: "Lab", opRecepcion: "J. Perez", opEntrega: "-", mineral: "Muestreo Seco" },
+  "C-01": { lote: "Tailandia", ley: "1.05", cupo: 4.0, fechaIngreso: "2026-12-15", peso: 2.60, bolsas: 52, lona: "Lona Azul", estado: "Recepción", opRecepcion: "M. Rojas", opEntrega: "-", mineral: "Acopio Lona Azul" }
 };
 
 let selectedBay = "A-01";
@@ -24,6 +24,7 @@ let db = loadDB();
 function emptyBay() {
   return {
     lote: "",
+    ley: "",
     cupo: 3.0,
     fechaIngreso: "",
     peso: 0,
@@ -46,7 +47,7 @@ function buildDefaultDB() {
 
 function loadDB() {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("patio_minerales_5x4_v1");
     if (!raw) return buildDefaultDB();
     const parsed = JSON.parse(raw);
     COORDS.forEach(c => {
@@ -99,7 +100,7 @@ function render() {
 
   document.getElementById("kpis").innerHTML = `
     <div class="kpi">
-      <div class="kpi-label">Bahias Ocupadas</div>
+      <div class="kpi-label">Bahías Ocupadas</div>
       <div class="kpi-val">${ocupadas} / ${COORDS.length}</div>
       <div class="kpi-sub">${COORDS.length - ocupadas} libres</div>
     </div>
@@ -111,7 +112,7 @@ function render() {
     <div class="kpi">
       <div class="kpi-label">Total Bolsas</div>
       <div class="kpi-val">${totalBolsas}</div>
-      <div class="kpi-sub">Con lona azul estandar</div>
+      <div class="kpi-sub">Con lona azul estándar</div>
     </div>
     <div class="kpi">
       <div class="kpi-label">Promedio Peso / Bolsa</div>
@@ -138,6 +139,7 @@ function render() {
 
       const metaHtml = info.estado !== "Libre"
         ? `
+          <div><strong>Ley:</strong> ${info.ley ? info.ley + " % Cu" : "-"}</div>
           <div><strong>Peso:</strong> ${peso.toFixed(2)} / ${cupo.toFixed(1)} t cupo ${overCupo ? '<span class="cupo-alert">(EXCEDE)</span>' : ""}</div>
           <div><strong>Bolsas:</strong> ${bolsas} • <strong>Prom:</strong> ${avgKg !== null ? avgKg.toFixed(1) + " kg" : "-"}</div>
           <div><strong>Ingreso:</strong> ${info.fechaIngreso || "-"}</div>
@@ -170,6 +172,7 @@ function render() {
     return `<tr>
       <td><strong>${c}</strong></td>
       <td><strong>${i.lote || "-"}</strong></td>
+      <td>${i.ley ? i.ley + " %" : "-"}</td>
       <td>${i.estado}</td>
       <td>${i.fechaIngreso || "-"}</td>
       <td>${Number(i.peso).toFixed(2)}</td>
@@ -204,8 +207,9 @@ function refreshLiveAvg() {
 
 function updateForm() {
   const info = db[selectedBay];
-  document.getElementById("panelTitle").textContent = `Ficha de Bahia ${selectedBay}`;
+  document.getElementById("panelTitle").textContent = `Ficha de Bahía ${selectedBay}`;
   document.getElementById("fLote").value = info.lote || "";
+  document.getElementById("fLey").value = info.ley || "";
   document.getElementById("fCupo").value = info.cupo ?? 3.0;
   document.getElementById("fFechaIngreso").value = info.fechaIngreso || new Date().toISOString().slice(0, 10);
   document.getElementById("fEstado").value = info.estado || "Libre";
@@ -226,6 +230,7 @@ function saveBay(e) {
 
   db[selectedBay] = {
     lote,
+    ley: document.getElementById("fLey").value.trim(),
     cupo: Math.max(0.1, parseFloat(document.getElementById("fCupo").value) || 3.0),
     fechaIngreso: document.getElementById("fFechaIngreso").value || "",
     peso: Math.max(0, parseFloat(document.getElementById("fPeso").value) || 0),
@@ -248,7 +253,7 @@ function clearBay() {
 }
 
 function resetDemo() {
-  if (!confirm("Restaurar los lotes de ejemplo (Franke, Aguilucho, Altamira, Barreal seco, Tailandia)?")) return;
+  if (!confirm("¿Restaurar los lotes de ejemplo (Franke, Aguilucho, Altamira, Barreal seco, Tailandia)?")) return;
   db = buildDefaultDB();
   persistDB();
   render();
@@ -256,14 +261,14 @@ function resetDemo() {
 
 function exportCSV() {
   const headers = [
-    "Bahia", "Lote", "Estado", "Fecha_Ingreso", "Peso_t", "Cupo_t",
+    "Bahia", "Lote", "Ley_Cu_pct", "Estado", "Fecha_Ingreso", "Peso_t", "Cupo_t",
     "Bolsas", "Promedio_Bolsa_kg", "Cobertura", "Operador_Recepcion", "Operador_Entrega", "Mineral"
   ];
   const rows = COORDS.map(c => {
     const i = db[c];
     const avgKg = calcAvgKgPerBag(i.peso, i.bolsas);
     return [
-      c, i.lote, i.estado, i.fechaIngreso, i.peso, i.cupo,
+      c, i.lote, i.ley, i.estado, i.fechaIngreso, i.peso, i.cupo,
       i.bolsas, avgKg !== null ? avgKg.toFixed(2) : "", i.lona,
       i.opRecepcion, i.opEntrega, i.mineral
     ].map(v => `"${String(v ?? "").replace(/"/g, '""')}"`).join(",");
@@ -289,7 +294,7 @@ function importJSON(e) {
       render();
       alert("Respaldo cargado correctamente.");
     } catch (err) {
-      alert("El archivo JSON no es valido.");
+      alert("El archivo JSON no es válido.");
     }
   };
   reader.readAsText(file);

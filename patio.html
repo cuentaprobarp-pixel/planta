@@ -25,7 +25,7 @@
     <header class="page-header">
       <div>
         <h1>Diagrama Visual — Patio de Minerales (5x4)</h1>
-        <div class="sub">20 bahias con cupos, lona azul estandar, trazabilidad de operadores y promedio por bolsa</div>
+        <div class="sub">20 bahías con cupos, ley de mineral, lona azul estándar, trazabilidad de operadores y promedio por bolsa</div>
       </div>
       <div class="toolbar">
         <button onclick="exportCSV()">Descargar CSV</button>
@@ -42,7 +42,7 @@
 
     <div class="legend">
       <span class="pill p-libre">[LIBRE] Disponible</span>
-      <span class="pill p-rec">[RECEPCION] Muestreo</span>
+      <span class="pill p-rec">[RECEPCIÓN] Muestreo</span>
       <span class="pill p-lab">[LONA AZUL] Pendiente Lab</span>
       <span class="pill p-desp">[DESPACHO] Validado</span>
     </div>
@@ -51,37 +51,42 @@
       <div class="map-wrapper">
         <div class="ref-top">FONDO DEL PATIO (FILA E -&gt; FILA A • 4 COLUMNAS)</div>
         <div class="grid" id="grid"></div>
-        <div class="ref-bottom">PASILLO DE ACCESO / LOSA DE HORMIGON Y CONOS DE SEGURIDAD (FRENTE)</div>
+        <div class="ref-bottom">PASILLO DE ACCESO / LOSA DE HORMIGÓN Y CONOS DE SEGURIDAD (FRENTE)</div>
       </div>
 
       <div class="panel">
-        <h2 id="panelTitle">Ficha de Bahia A-01</h2>
+        <h2 id="panelTitle">Ficha de Bahía A-01</h2>
         <form id="bayForm" onsubmit="saveBay(event)">
           <div class="row2">
             <div class="field">
-              <label>Nombre / Codigo de Lote</label>
+              <label>Nombre / Código de Lote</label>
               <input type="text" id="fLote" placeholder="Ej: Franke" />
             </div>
             <div class="field">
-              <label>Cupo Maximo Bahia (t)</label>
-              <input type="number" id="fCupo" step="0.1" min="0.1" value="3.0" />
+              <label>Ley Mineral (% Cu)</label>
+              <input type="text" id="fLey" placeholder="Ej: 1.45" />
             </div>
           </div>
 
           <div class="row2">
             <div class="field">
+              <label>Cupo Máximo Bahía (t)</label>
+              <input type="number" id="fCupo" step="0.1" min="0.1" value="3.0" />
+            </div>
+            <div class="field">
               <label>Fecha de Ingreso</label>
               <input type="date" id="fFechaIngreso" />
             </div>
-            <div class="field">
-              <label>Estado</label>
-              <select id="fEstado">
-                <option value="Libre">Libre</option>
-                <option value="Recepción">Recepcion / Muestreo</option>
-                <option value="Lab">Bajo Lona Azul / Lab</option>
-                <option value="Despacho">Validado / Despacho</option>
-              </select>
-            </div>
+          </div>
+
+          <div class="field">
+            <label>Estado</label>
+            <select id="fEstado">
+              <option value="Libre">Libre</option>
+              <option value="Recepción">Recepción / Muestreo</option>
+              <option value="Lab">Bajo Lona Azul / Lab</option>
+              <option value="Despacho">Validado / Despacho</option>
+            </select>
           </div>
 
           <div class="row2">
@@ -96,8 +101,8 @@
           </div>
 
           <div class="field">
-            <label>Operador Responsable de Recepcion</label>
-            <input type="text" id="fOpRecepcion" placeholder="Nombre operador recepcion" />
+            <label>Operador Responsable de Recepción</label>
+            <input type="text" id="fOpRecepcion" placeholder="Nombre operador recepción" />
           </div>
 
           <div class="field">
@@ -107,8 +112,8 @@
 
           <div class="row2">
             <div class="field">
-              <label>Mineral / Observacion</label>
-              <input type="text" id="fMineral" placeholder="Ej: Oxido / Sulfuro" />
+              <label>Mineral / Observación</label>
+              <input type="text" id="fMineral" placeholder="Ej: Óxido / Sulfuro" />
             </div>
             <div class="field">
               <label>Cobertura</label>
@@ -119,20 +124,21 @@
           <div class="avg-box" id="liveAvgBox"></div>
 
           <div class="actions">
-            <button type="submit" class="primary">Guardar Bahia</button>
-            <button type="button" class="danger" onclick="clearBay()">Liberar Bahia</button>
+            <button type="submit" class="primary">Guardar Bahía</button>
+            <button type="button" class="danger" onclick="clearBay()">Liberar Bahía</button>
           </div>
         </form>
       </div>
     </div>
 
     <div class="table-card">
-      <h3 style="margin:0 0 10px 0; font-size:1rem;">Inventario Consolidado (20 Bahias)</h3>
+      <h3 style="margin:0 0 10px 0; font-size:1rem;">Inventario Consolidado (20 Bahías)</h3>
       <table>
         <thead>
           <tr>
-            <th>Bahia</th>
+            <th>Bahía</th>
             <th>Lote</th>
+            <th>Ley (% Cu)</th>
             <th>Estado</th>
             <th>Fecha Ingreso</th>
             <th>Peso (t)</th>
@@ -140,7 +146,7 @@
             <th>Bolsas</th>
             <th>Prom. Bolsa (kg)</th>
             <th>Cobertura</th>
-            <th>Op. Recepcion</th>
+            <th>Op. Recepción</th>
             <th>Op. Entrega</th>
           </tr>
         </thead>
