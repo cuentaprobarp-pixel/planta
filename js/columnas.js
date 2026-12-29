@@ -19,18 +19,18 @@ const ESTADO_INFO = {
 };
 
 const COL_DEMO = {
-  "C-A01": { estado: "hidra", tasa: 10.0, fechaRiego: "2026-12-18", lote: "Franke", obs: "Prueba en curso" },
-  "C-A02": { estado: "sellar", tasa: 0.0, fechaRiego: "", lote: "Aguilucho", obs: "Pendiente sellado base" },
-  "C-A03": { estado: "fuera", tasa: 0.0, fechaRiego: "", lote: "-", obs: "Mantención línea" },
-  "C-A04": { estado: "desc", tasa: 0.0, fechaRiego: "2026-11-05", lote: "Altamira", obs: "Lista para descarga" },
-  "C-A18": { estado: "hidra", tasa: 8.5, fechaRiego: "2026-12-20", lote: "Tailandia", obs: "Riego uniforme" }
+  "C-A01": { estado: "hidra", tasa: 10.0, fechaRiego: "2026-12-18", lote: "Franke", alimentacion: 4.0, obs: "Prueba en curso" },
+  "C-A02": { estado: "sellar", tasa: 0.0, fechaRiego: "", lote: "Aguilucho", alimentacion: 0, obs: "Pendiente sellado base" },
+  "C-A03": { estado: "fuera", tasa: 0.0, fechaRiego: "", lote: "-", alimentacion: 0, obs: "Mantención línea" },
+  "C-A04": { estado: "desc", tasa: 0.0, fechaRiego: "2026-11-05", lote: "Altamira", alimentacion: 0, obs: "Lista para descarga" },
+  "C-A18": { estado: "hidra", tasa: 8.5, fechaRiego: "2026-12-20", lote: "Tailandia", alimentacion: 10.0, obs: "Riego uniforme" }
 };
 
 let selectedCol = "C-A01";
 let colDB = loadColDB();
 
 function emptyCol() {
-  return { estado: "disp", tasa: 0, fechaRiego: "", lote: "", obs: "" };
+  return { estado: "disp", tasa: 0, fechaRiego: "", lote: "", alimentacion: 0, obs: "" };
 }
 
 function buildDefaultColDB() {
@@ -84,6 +84,7 @@ function createColCard(id, gridCol, gridRow) {
       <div class="col-lote">${c.lote || (c.estado === "disp" ? "SIN LOTE" : "-")}</div>
     </div>
     <div class="col-meta">
+      <div><strong>Ácido:</strong> ${Number(c.alimentacion || 0).toFixed(1)} g/L</div>
       <div><strong>Tasa:</strong> ${Number(c.tasa).toFixed(1)} L/h·m²</div>
       <div><strong>Inicio:</strong> ${c.fechaRiego || "-"}</div>
       ${c.obs ? `<div style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" title="${c.obs.replace(/"/g, '&quot;')}"><strong>Obs:</strong> ${c.obs}</div>` : ""}
@@ -134,6 +135,7 @@ function renderCols() {
       <td><strong>${id}</strong></td>
       <td>${stLabel}</td>
       <td>${c.lote || "-"}</td>
+      <td>${Number(c.alimentacion || 0).toFixed(1)}</td>
       <td>${Number(c.tasa).toFixed(1)}</td>
       <td>${c.fechaRiego || "-"}</td>
       <td>${c.obs || "-"}</td>
@@ -150,6 +152,7 @@ function updateColForm() {
   document.getElementById("cTasa").value = c.tasa ?? 0;
   document.getElementById("cFechaRiego").value = c.fechaRiego || "";
   document.getElementById("cLote").value = c.lote || "";
+  document.getElementById("cAlimentacion").value = c.alimentacion ?? 0;
   document.getElementById("cObs").value = c.obs || "";
 }
 
@@ -160,6 +163,7 @@ function saveCol(e) {
     tasa: Math.max(0, parseFloat(document.getElementById("cTasa").value) || 0),
     fechaRiego: document.getElementById("cFechaRiego").value || "",
     lote: document.getElementById("cLote").value.trim(),
+    alimentacion: Math.max(0, parseFloat(document.getElementById("cAlimentacion").value) || 0),
     obs: document.getElementById("cObs").value.trim()
   };
   persistColDB();
@@ -180,11 +184,11 @@ function resetColDemo() {
 }
 
 function exportColCSV() {
-  const headers = ["Columna", "Estado", "Lote", "Tasa_Riego_L_h_m2", "Fecha_Inicio_Riego", "Observaciones"];
+  const headers = ["Columna", "Estado", "Lote", "Acido_g_L", "Tasa_Riego_L_h_m2", "Fecha_Inicio_Riego", "Observaciones"];
   const rows = COL_IDS.map(id => {
     const c = colDB[id];
     const stLabel = (ESTADO_INFO[c.estado] || ESTADO_INFO.disp).label;
-    return [id, stLabel, c.lote, c.tasa, c.fechaRiego, c.obs]
+    return [id, stLabel, c.lote, c.alimentacion, c.tasa, c.fechaRiego, c.obs]
       .map(v => `"${String(v ?? "").replace(/"/g, '""')}"`).join(",");
   });
   const blob = new Blob([[headers.join(","), ...rows].join("\n")], { type: "text/csv;charset=utf-8;" });
