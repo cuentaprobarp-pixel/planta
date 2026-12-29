@@ -31,7 +31,7 @@ let selectedCol = "C-A01";
 let colDB = loadColDB();
 
 function emptyCol() {
-  return { estado: "disp", tasa: 0, fechaRiego: "", lote: "", alimentacion: 0, obs: "" };
+  return { estado: "disp", etiqueta: "", tasa: 0, fechaRiego: "", lote: "", alimentacion: 0, obs: "" };
 }
 
 function buildDefaultColDB() {
@@ -49,6 +49,7 @@ function loadColDB() {
     const parsed = JSON.parse(raw);
     COL_IDS.forEach(id => {
       const item = parsed[id] || {};
+      if (item.estado === "servicio") item.estado = "serv";
       const st = ESTADO_INFO[item.estado] ? item.estado : "disp";
       parsed[id] = { ...emptyCol(), ...item, estado: st };
     });
@@ -83,6 +84,7 @@ function createColCard(id, gridCol, gridRow) {
         <span class="col-badge">${stInfo.short}</span>
       </div>
       <div class="col-lote">${c.lote || (c.estado === "disp" ? "SIN LOTE" : "-")}</div>
+      ${c.etiqueta ? `<div class="col-tag-pill" title="${String(c.etiqueta).replace(/"/g, '&quot;')}">${c.etiqueta}</div>` : ""}
     </div>
     <div class="col-meta">
       <div><strong>Ácido:</strong> ${Number(c.alimentacion || 0).toFixed(1)} g/L</div>
@@ -137,6 +139,7 @@ function renderCols() {
       <td><strong>${id}</strong></td>
       <td>${stLabel}</td>
       <td>${c.lote || "-"}</td>
+      <td>${c.etiqueta || "-"}</td>
       <td>${Number(c.alimentacion || 0).toFixed(1)}</td>
       <td>${Number(c.tasa).toFixed(1)}</td>
       <td>${c.fechaRiego || "-"}</td>
@@ -151,6 +154,7 @@ function updateColForm() {
   const c = colDB[selectedCol];
   document.getElementById("colPanelTitle").textContent = `Columna ${selectedCol}`;
   const estEl = document.getElementById("cEstado"); if (estEl) estEl.value = c.estado || "disp";
+  const etqEl = document.getElementById("cEtiqueta"); if (etqEl) etqEl.value = c.etiqueta || "";
   document.getElementById("cTasa").value = c.tasa ?? 0;
   document.getElementById("cFechaRiego").value = c.fechaRiego || "";
   document.getElementById("cLote").value = c.lote || "";
@@ -162,6 +166,7 @@ function saveCol(e) {
   e.preventDefault();
   colDB[selectedCol] = {
     estado: document.getElementById("cEstado")?.value || colDB[selectedCol]?.estado || "disp",
+    etiqueta: document.getElementById("cEtiqueta")?.value.trim() ?? (colDB[selectedCol]?.etiqueta || ""),
     tasa: Math.max(0, parseFloat(document.getElementById("cTasa").value) || 0),
     fechaRiego: document.getElementById("cFechaRiego").value || "",
     lote: document.getElementById("cLote").value.trim(),
@@ -190,7 +195,7 @@ function exportColCSV() {
   const rows = COL_IDS.map(id => {
     const c = colDB[id];
     const stLabel = (ESTADO_INFO[c.estado] || ESTADO_INFO.disp).label;
-    return [id, stLabel, c.lote, c.alimentacion, c.tasa, c.fechaRiego, c.obs]
+    return [id, stLabel, c.lote, c.etiqueta, c.alimentacion, c.tasa, c.fechaRiego, c.obs]
       .map(v => `"${String(v ?? "").replace(/"/g, '""')}"`).join(",");
   });
   const blob = new Blob([[headers.join(","), ...rows].join("\n")], { type: "text/csv;charset=utf-8;" });

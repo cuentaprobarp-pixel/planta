@@ -53,6 +53,21 @@
       <div class="panel">
         <h2 id="colPanelTitle">Columna C-A01</h2>
         <form id="colForm" onsubmit="saveCol(event)">
+          <div class="field">
+            <label>Estado Operacional</label>
+            <select id="cEstado">
+              <option value="fuera">Fuera de servicio</option>
+              <option value="sellar">Sellar</option>
+              <option value="hidra">Prueba hidráulica</option>
+              <option value="serv">En servicio</option>
+              <option value="disp">Disponible</option>
+              <option value="desc">Descargar columna</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Etiqueta de Columna</label>
+            <input type="text" id="cEtiqueta" placeholder="Ej: Piloto A, Testigo, Prioridad" />
+          </div>
 
 
           <div class="row2">
@@ -98,6 +113,7 @@
             <th>Columna</th>
             <th>Estado</th>
             <th>Lote</th>
+            <th>Etiqueta</th>
             <th>Ácido (g/L)</th>
             <th>Tasa de Riego (L/h·m²)</th>
             <th>Fecha Inicio Riego</th>
