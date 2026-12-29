@@ -123,7 +123,7 @@ function renderCols() {
   // Espacio central vacío para mantener visualmente clara la forma de L invertida
   const spacer = document.createElement("div");
   spacer.className = "col-l-spacer";
-  spacer.textContent = "Selecciona cualquier columna (C-A01 a C-A24) para editar su estado, tasa de riego y fecha de inicio en el panel derecho.";
+  spacer.innerHTML = "<strong>Planta Piloto de Franke — 24 Columnas</strong><span>Haz clic en cualquier celda (C-A01 a C-A24) para editar su estado, tasa de riego y fecha de inicio.</span>";
   lGrid.appendChild(spacer);
 
   const tbody = document.getElementById("colTableBody");
