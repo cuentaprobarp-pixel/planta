@@ -65,23 +65,28 @@ function persistColDB() {
   }
 }
 
-function createColCard(id) {
+function createColCard(id, gridCol, gridRow) {
   const c = colDB[id];
   const stInfo = ESTADO_INFO[c.estado] || ESTADO_INFO.disp;
 
   const div = document.createElement("div");
   div.className = `col-card cst-${c.estado} ${selectedCol === id ? "active" : ""}`;
+  div.style.gridColumn = String(gridCol);
+  div.style.gridRow = String(gridRow);
   div.onclick = () => { selectedCol = id; renderCols(); };
 
   div.innerHTML = `
-    <div class="col-head">
-      <span class="col-id">${id}</span>
-      <span class="col-badge">${stInfo.short}</span>
+    <div>
+      <div class="col-head">
+        <span class="col-id">${id}</span>
+        <span class="col-badge">${stInfo.short}</span>
+      </div>
+      <div class="col-lote">${c.lote || (c.estado === "disp" ? "SIN LOTE" : "-")}</div>
     </div>
     <div class="col-meta">
-      <div><strong>Lote:</strong> ${c.lote || "-"}</div>
       <div><strong>Tasa:</strong> ${Number(c.tasa).toFixed(1)} L/h·m²</div>
       <div><strong>Inicio:</strong> ${c.fechaRiego || "-"}</div>
+      ${c.obs ? `<div style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" title="${c.obs.replace(/"/g, '&quot;')}"><strong>Obs:</strong> ${c.obs}</div>` : ""}
     </div>
   `;
   return div;
@@ -102,13 +107,24 @@ function renderCols() {
     <div class="kpi"><div class="kpi-label">Descargar columna</div><div class="kpi-val">${counts.desc}</div></div>
   `;
 
-  const topRow = document.getElementById("colTopRow");
-  topRow.innerHTML = "";
-  TOP_NUMS.forEach(n => topRow.appendChild(createColCard(formatColId(n))));
+  const lGrid = document.getElementById("colLGrid");
+  lGrid.innerHTML = "";
 
-  const vert = document.getElementById("colVertical");
-  vert.innerHTML = "";
-  VERT_NUMS.forEach(n => vert.appendChild(createColCard(formatColId(n))));
+  // Fila 1 (horizontal superior): C-A18 (col 1) -> C-A24 (col 7)
+  TOP_NUMS.forEach((n, idx) => {
+    lGrid.appendChild(createColCard(formatColId(n), idx + 1, 1));
+  });
+
+  // Columna 1 (vertical descendente): C-A17 (fila 2) -> C-A01 (fila 18)
+  VERT_NUMS.forEach((n, idx) => {
+    lGrid.appendChild(createColCard(formatColId(n), 1, idx + 2));
+  });
+
+  // Espacio central vacío para mantener visualmente clara la forma de L invertida
+  const spacer = document.createElement("div");
+  spacer.className = "col-l-spacer";
+  spacer.textContent = "Selecciona cualquier columna (C-A01 a C-A24) para editar su estado, tasa de riego y fecha de inicio en el panel derecho.";
+  lGrid.appendChild(spacer);
 
   const tbody = document.getElementById("colTableBody");
   tbody.innerHTML = COL_IDS.map(id => {
