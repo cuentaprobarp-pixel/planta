@@ -179,7 +179,6 @@ function render() {
       <td>${Number(i.cupo).toFixed(1)}</td>
       <td>${i.bolsas}</td>
       <td>${avgKg !== null ? avgKg.toFixed(1) + " kg" : "-"}</td>
-      <td>${i.lona}</td>
       <td>${i.opRecepcion || "-"}</td>
       <td>${i.opEntrega || "-"}</td>
     </tr>`;
@@ -210,7 +209,7 @@ function updateForm() {
   document.getElementById("panelTitle").textContent = `Ficha de Bahía ${selectedBay}`;
   document.getElementById("fLote").value = info.lote || "";
   document.getElementById("fLey").value = info.ley || "";
-  document.getElementById("fCupo").value = info.cupo ?? 3.0;
+  const cupoEl = document.getElementById("fCupo"); if (cupoEl) cupoEl.value = info.cupo ?? 3.0;
   document.getElementById("fFechaIngreso").value = info.fechaIngreso || new Date().toISOString().slice(0, 10);
   document.getElementById("fEstado").value = info.estado || "Libre";
   document.getElementById("fPeso").value = info.peso ?? 0;
@@ -218,7 +217,7 @@ function updateForm() {
   document.getElementById("fOpRecepcion").value = info.opRecepcion === "-" ? "" : (info.opRecepcion || "");
   document.getElementById("fOpEntrega").value = info.opEntrega === "-" ? "" : (info.opEntrega || "");
   document.getElementById("fMineral").value = info.mineral || "";
-  document.getElementById("fLona").value = "Lona Azul";
+  const lonaEl = document.getElementById("fLona"); if (lonaEl) lonaEl.value = "Lona Azul";
   refreshLiveAvg();
 }
 
@@ -231,7 +230,7 @@ function saveBay(e) {
   db[selectedBay] = {
     lote,
     ley: document.getElementById("fLey").value.trim(),
-    cupo: Math.max(0.1, parseFloat(document.getElementById("fCupo").value) || 3.0),
+    cupo: Math.max(0.1, parseFloat(document.getElementById("fCupo")?.value) || db[selectedBay]?.cupo || 3.0),
     fechaIngreso: document.getElementById("fFechaIngreso").value || "",
     peso: Math.max(0, parseFloat(document.getElementById("fPeso").value) || 0),
     bolsas: Math.max(0, parseInt(document.getElementById("fBolsas").value, 10) || 0),
@@ -262,14 +261,14 @@ function resetDemo() {
 function exportCSV() {
   const headers = [
     "Bahia", "Lote", "Ley_Cu_pct", "Estado", "Fecha_Ingreso", "Peso_t", "Cupo_t",
-    "Bolsas", "Promedio_Bolsa_kg", "Cobertura", "Operador_Recepcion", "Operador_Entrega", "Mineral"
+    "Bolsas", "Promedio_Bolsa_kg", "Operador_Recepcion", "Operador_Entrega", "Mineral"
   ];
   const rows = COORDS.map(c => {
     const i = db[c];
     const avgKg = calcAvgKgPerBag(i.peso, i.bolsas);
     return [
       c, i.lote, i.ley, i.estado, i.fechaIngreso, i.peso, i.cupo,
-      i.bolsas, avgKg !== null ? avgKg.toFixed(2) : "", i.lona,
+      i.bolsas, avgKg !== null ? avgKg.toFixed(2) : "",
       i.opRecepcion, i.opEntrega, i.mineral
     ].map(v => `"${String(v ?? "").replace(/"/g, '""')}"`).join(",");
   });

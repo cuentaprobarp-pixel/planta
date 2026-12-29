@@ -70,12 +70,17 @@
 
           <div class="row2">
             <div class="field">
-              <label>Cupo Máximo Bahía (t)</label>
-              <input type="number" id="fCupo" step="0.1" min="0.1" value="3.0" />
-            </div>
-            <div class="field">
               <label>Fecha de Ingreso</label>
               <input type="date" id="fFechaIngreso" />
+            </div>
+            <div class="field">
+              <label>Estado</label>
+              <select id="fEstado">
+                <option value="Libre">Libre</option>
+                <option value="Recepción">Recepción / Muestreo</option>
+                <option value="Lab">Bajo Lona Azul / Lab</option>
+                <option value="Despacho">Validado / Despacho</option>
+              </select>
             </div>
           </div>
 
@@ -110,15 +115,9 @@
             <input type="text" id="fOpEntrega" placeholder="Nombre operador entrega / despacho" />
           </div>
 
-          <div class="row2">
-            <div class="field">
-              <label>Mineral / Observación</label>
-              <input type="text" id="fMineral" placeholder="Ej: Óxido / Sulfuro" />
-            </div>
-            <div class="field">
-              <label>Cobertura</label>
-              <input type="text" id="fLona" value="Lona Azul" readonly style="background:#f1f5f9; color:#334155;" />
-            </div>
+          <div class="field">
+            <label>Mineral / Observación</label>
+            <input type="text" id="fMineral" placeholder="Ej: Óxido / Sulfuro" />
           </div>
 
           <div class="avg-box" id="liveAvgBox"></div>
@@ -145,7 +144,6 @@
             <th>Cupo (t)</th>
             <th>Bolsas</th>
             <th>Prom. Bolsa (kg)</th>
-            <th>Cobertura</th>
             <th>Op. Recepción</th>
             <th>Op. Entrega</th>
           </tr>
