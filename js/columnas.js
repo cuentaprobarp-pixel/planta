@@ -14,6 +14,7 @@ const ESTADO_INFO = {
   fuera: { label: "Fuera de servicio", short: "FUERA" },
   sellar: { label: "Sellar", short: "SELLAR" },
   hidra: { label: "Prueba hidráulica", short: "HIDRÁULICA" },
+  serv: { label: "En servicio", short: "EN SERVICIO" },
   disp: { label: "Disponible", short: "DISPONIBLE" },
   desc: { label: "Descargar columna", short: "DESCARGAR" }
 };
@@ -94,16 +95,17 @@ function createColCard(id, gridCol, gridRow) {
 }
 
 function renderCols() {
-  const counts = { fuera: 0, sellar: 0, hidra: 0, disp: 0, desc: 0 };
+  const counts = { fuera: 0, sellar: 0, hidra: 0, serv: 0, disp: 0, desc: 0 };
   COL_IDS.forEach(id => {
     const st = colDB[id].estado;
     if (counts[st] !== undefined) counts[st]++;
   });
 
-  document.getElementById("colKpis").innerHTML = `
+  const kpiEl = document.getElementById("colKpis"); if (kpiEl) kpiEl.innerHTML = `
     <div class="kpi"><div class="kpi-label">Fuera de servicio</div><div class="kpi-val">${counts.fuera}</div></div>
     <div class="kpi"><div class="kpi-label">Sellar</div><div class="kpi-val">${counts.sellar}</div></div>
     <div class="kpi"><div class="kpi-label">Prueba hidráulica</div><div class="kpi-val">${counts.hidra}</div></div>
+    <div class="kpi"><div class="kpi-label">En servicio</div><div class="kpi-val">${counts.serv}</div></div>
     <div class="kpi"><div class="kpi-label">Disponible</div><div class="kpi-val">${counts.disp}</div></div>
     <div class="kpi"><div class="kpi-label">Descargar columna</div><div class="kpi-val">${counts.desc}</div></div>
   `;
@@ -148,7 +150,7 @@ function renderCols() {
 function updateColForm() {
   const c = colDB[selectedCol];
   document.getElementById("colPanelTitle").textContent = `Columna ${selectedCol}`;
-  document.getElementById("cEstado").value = c.estado || "disp";
+  const estEl = document.getElementById("cEstado"); if (estEl) estEl.value = c.estado || "disp";
   document.getElementById("cTasa").value = c.tasa ?? 0;
   document.getElementById("cFechaRiego").value = c.fechaRiego || "";
   document.getElementById("cLote").value = c.lote || "";
@@ -159,7 +161,7 @@ function updateColForm() {
 function saveCol(e) {
   e.preventDefault();
   colDB[selectedCol] = {
-    estado: document.getElementById("cEstado").value,
+    estado: document.getElementById("cEstado")?.value || colDB[selectedCol]?.estado || "disp",
     tasa: Math.max(0, parseFloat(document.getElementById("cTasa").value) || 0),
     fechaRiego: document.getElementById("cFechaRiego").value || "",
     lote: document.getElementById("cLote").value.trim(),

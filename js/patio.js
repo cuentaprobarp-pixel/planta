@@ -210,7 +210,7 @@ function updateForm() {
   document.getElementById("fLey").value = info.ley || "";
   const cupoEl = document.getElementById("fCupo"); if (cupoEl) cupoEl.value = info.cupo ?? 3.0;
   document.getElementById("fFechaIngreso").value = info.fechaIngreso || new Date().toISOString().slice(0, 10);
-  document.getElementById("fEstado").value = info.estado || "Libre";
+  const estEl = document.getElementById("fEstado"); if (estEl) estEl.value = info.estado || "Libre";
   document.getElementById("fPeso").value = info.peso ?? 0;
   document.getElementById("fBolsas").value = info.bolsas ?? 0;
   document.getElementById("fOpRecepcion").value = info.opRecepcion === "-" ? "" : (info.opRecepcion || "");
@@ -223,7 +223,7 @@ function updateForm() {
 function saveBay(e) {
   e.preventDefault();
   const lote = document.getElementById("fLote").value.trim();
-  const estadoSel = document.getElementById("fEstado").value;
+  const estadoSel = document.getElementById("fEstado")?.value || db[selectedBay]?.estado || "Libre";
   const estadoFinal = !lote ? "Libre" : (estadoSel === "Libre" ? "Recepción" : estadoSel);
 
   db[selectedBay] = {

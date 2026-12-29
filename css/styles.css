@@ -35,6 +35,9 @@
   --col-disp-bg: #dcfce7;
   --col-disp-bd: #16a34a;
   --col-disp-tx: #14532d;
+--col-serv-bg: #e0f2fe;
+  --col-serv-bd: #0284c7;
+  --col-serv-tx: #0c4a6e;
   --col-desc-bg: #f3e8ff;
   --col-desc-bd: #9333ea;
   --col-desc-tx: #581c87;
@@ -326,6 +329,8 @@ button.danger:hover {
 .pc-sellar { background: var(--col-sellar-bg); border-color: var(--col-sellar-bd); color: var(--col-sellar-tx); }
 .pc-hidra { background: var(--col-hidra-bg); border-color: var(--col-hidra-bd); color: var(--col-hidra-tx); }
 .pc-disp { background: var(--col-disp-bg); border-color: var(--col-disp-bd); color: var(--col-disp-tx); }
+.pc-serv { background: var(--col-serv-bg); border-color: var(--col-serv-bd); color: var(--col-serv-tx); }
+.col-l-wrapper .col-card.cst-serv { background: var(--col-serv-bg); border-color: var(--col-serv-bd); color: var(--col-serv-tx); }
 .pc-desc { background: var(--col-desc-bg); border-color: var(--col-desc-bd); color: var(--col-desc-tx); }
 
 .layout {
