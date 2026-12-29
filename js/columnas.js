@@ -84,7 +84,6 @@ function createColCard(id, gridCol, gridRow) {
         <span class="col-badge">${stInfo.short}</span>
       </div>
       <div class="col-lote">${c.lote || (c.estado === "disp" ? "SIN LOTE" : "-")}</div>
-      ${c.etiqueta ? `<div class="col-tag-pill" title="${String(c.etiqueta).replace(/"/g, '&quot;')}">${c.etiqueta}</div>` : ""}
     </div>
     <div class="col-meta">
       <div><strong>Ácido:</strong> ${Number(c.alimentacion || 0).toFixed(1)} g/L</div>
@@ -139,7 +138,6 @@ function renderCols() {
       <td><strong>${id}</strong></td>
       <td>${stLabel}</td>
       <td>${c.lote || "-"}</td>
-      <td>${c.etiqueta || "-"}</td>
       <td>${Number(c.alimentacion || 0).toFixed(1)}</td>
       <td>${Number(c.tasa).toFixed(1)}</td>
       <td>${c.fechaRiego || "-"}</td>
@@ -195,7 +193,7 @@ function exportColCSV() {
   const rows = COL_IDS.map(id => {
     const c = colDB[id];
     const stLabel = (ESTADO_INFO[c.estado] || ESTADO_INFO.disp).label;
-    return [id, stLabel, c.lote, c.etiqueta, c.alimentacion, c.tasa, c.fechaRiego, c.obs]
+    return [id, stLabel, c.lote, c.alimentacion, c.tasa, c.fechaRiego, c.obs]
       .map(v => `"${String(v ?? "").replace(/"/g, '""')}"`).join(",");
   });
   const blob = new Blob([[headers.join(","), ...rows].join("\n")], { type: "text/csv;charset=utf-8;" });

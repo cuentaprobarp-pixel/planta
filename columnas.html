@@ -54,6 +54,10 @@
         <h2 id="colPanelTitle">Columna C-A01</h2>
         <form id="colForm" onsubmit="saveCol(event)">
           <div class="field">
+            <label>Lote / Mineral asignado</label>
+            <input type="text" id="cLote" placeholder="Ej: Franke" />
+          </div>
+          <div class="field">
             <label>Estado Operacional</label>
             <select id="cEstado">
               <option value="fuera">Fuera de servicio</option>
@@ -64,10 +68,7 @@
               <option value="desc">Descargar columna</option>
             </select>
           </div>
-          <div class="field">
-            <label>Etiqueta de Columna</label>
-            <input type="text" id="cEtiqueta" placeholder="Ej: Piloto A, Testigo, Prioridad" />
-          </div>
+
 
 
           <div class="row2">
@@ -81,15 +82,9 @@
             </div>
           </div>
 
-          <div class="row2">
-            <div class="field">
-              <label>Lote / Mineral asignado</label>
-              <input type="text" id="cLote" placeholder="Ej: Franke" />
-            </div>
-            <div class="field">
-              <label>Ácido (g/L)</label>
-              <input type="number" id="cAlimentacion" step="0.1" min="0" value="0" />
-            </div>
+          <div class="field">
+            <label>Ácido (g/L)</label>
+            <input type="number" id="cAlimentacion" step="0.1" min="0" value="0" />
           </div>
 
           <div class="field">
@@ -113,7 +108,6 @@
             <th>Columna</th>
             <th>Estado</th>
             <th>Lote</th>
-            <th>Etiqueta</th>
             <th>Ácido (g/L)</th>
             <th>Tasa de Riego (L/h·m²)</th>
             <th>Fecha Inicio Riego</th>

@@ -646,3 +646,9 @@ footer {
   border-color: var(--col-serv-bd, #0284c7);
   color: var(--col-serv-tx, #0c4a6e);
 }
+
+.col-l-wrapper .col-card.cst-disp {
+  background: var(--col-disp-bg, #dcfce7);
+  border-color: var(--col-disp-bd, #16a34a);
+  color: var(--col-disp-tx, #14532d);
+}
