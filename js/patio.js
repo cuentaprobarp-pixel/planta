@@ -105,9 +105,9 @@ function render() {
       <div class="kpi-sub">${COORDS.length - ocupadas} libres</div>
     </div>
     <div class="kpi">
-      <div class="kpi-label">Peso / Cupo Total</div>
-      <div class="kpi-val">${tonelaje.toFixed(2)} / ${cupoTotal.toFixed(1)} t</div>
-      <div class="kpi-sub">Capacidad usada: ${cupoTotal > 0 ? ((tonelaje / cupoTotal) * 100).toFixed(0) : 0}%</div>
+      <div class="kpi-label">Peso Total</div>
+      <div class="kpi-val">${tonelaje.toFixed(2)} t</div>
+      <div class="kpi-sub">${ocupadas} bahías activas</div>
     </div>
     <div class="kpi">
       <div class="kpi-label">Total Bolsas</div>
@@ -140,7 +140,7 @@ function render() {
       const metaHtml = info.estado !== "Libre"
         ? `
           <div><strong>Ley:</strong> ${info.ley ? info.ley + " % Cu" : "-"}</div>
-          <div><strong>Peso:</strong> ${peso.toFixed(2)} / ${cupo.toFixed(1)} t cupo ${overCupo ? '<span class="cupo-alert">(EXCEDE)</span>' : ""}</div>
+          <div><strong>Peso:</strong> ${peso.toFixed(2)} t</div>
           <div><strong>Bolsas:</strong> ${bolsas} • <strong>Prom:</strong> ${avgKg !== null ? avgKg.toFixed(1) + " kg" : "-"}</div>
           <div><strong>Ingreso:</strong> ${info.fechaIngreso || "-"}</div>
           <div><strong>Rec:</strong> ${info.opRecepcion || "-"} | <strong>Ent:</strong> ${info.opEntrega || "-"}</div>
@@ -176,7 +176,6 @@ function render() {
       <td>${i.estado}</td>
       <td>${i.fechaIngreso || "-"}</td>
       <td>${Number(i.peso).toFixed(2)}</td>
-      <td>${Number(i.cupo).toFixed(1)}</td>
       <td>${i.bolsas}</td>
       <td>${avgKg !== null ? avgKg.toFixed(1) + " kg" : "-"}</td>
       <td>${i.opRecepcion || "-"}</td>
@@ -260,14 +259,14 @@ function resetDemo() {
 
 function exportCSV() {
   const headers = [
-    "Bahia", "Lote", "Ley_Cu_pct", "Estado", "Fecha_Ingreso", "Peso_t", "Cupo_t",
+    "Bahia", "Lote", "Ley_Cu_pct", "Estado", "Fecha_Ingreso", "Peso_t",
     "Bolsas", "Promedio_Bolsa_kg", "Operador_Recepcion", "Operador_Entrega", "Mineral"
   ];
   const rows = COORDS.map(c => {
     const i = db[c];
     const avgKg = calcAvgKgPerBag(i.peso, i.bolsas);
     return [
-      c, i.lote, i.ley, i.estado, i.fechaIngreso, i.peso, i.cupo,
+      c, i.lote, i.ley, i.estado, i.fechaIngreso, i.peso,
       i.bolsas, avgKg !== null ? avgKg.toFixed(2) : "",
       i.opRecepcion, i.opEntrega, i.mineral
     ].map(v => `"${String(v ?? "").replace(/"/g, '""')}"`).join(",");
